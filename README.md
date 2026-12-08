@@ -1,48 +1,162 @@
-# PriceWatch (capstone project): final version
+# PriceWatch
 
-Predicts when Indian subscription prices (Prime, Spotify, YouTube Premium, JioHotstar ...) are likely to rise, from the
-user's subscription emails and two public price datasets, and **explains why** (explainable AI).
+**Predicting when Indian subscription prices will rise, and explaining why.**
 
-## What is in this version
-* **Click any subscription** to open its detail page: price-trend chart with the predicted next increase, insights
-  (total change, yearly growth, gaps, average increase, extra cost per year, comparison with peers), a
-  **"why this risk?" breakdown** that adds up exactly to the final number, a risk curve, what-if scenarios, the same
-  service in the U.S. (Kaggle data) and the evidence (every event with its source).
-* **Kaggle dataset** "Streaming Service Price History" is loaded automatically (section 8) and feeds the U.S.
-  comparison charts and the category prior.
-* **Walk-away price** per subscription with recommendations.
-* **Evaluation script** (leave-one-vendor-out, baselines, metrics) and a "Model accuracy" card on the dashboard.
-* Gmail sync, PostgreSQL, privacy audit and delete-my-data (as before).
-* **Bug fix:** the previous zip silently ignored the public dataset when forecasting (a database row was unpacked the wrong
-  way). Fixed, and a test now guards it.
+B.Tech capstone project (CSET400C). Team: Harshit Dwivedi and Vaibhav Idupuluri.
 
-## 1. Tech stack
-| Part | Technology |
+## Summary
+
+Streaming and music subscriptions in India (Amazon Prime, Netflix, Spotify, YouTube Premium, JioHotstar, ...) raise their
+prices with little warning. PriceWatch reads a user's subscription emails (Gmail, read-only) together with two public
+price datasets. For every subscription it estimates:
+
+* the chance of a price rise within the next 3, 6 and 12 months (Low below 20%, Medium 20% to 40%, High 40% or more; an
+  alert is raised at 40%),
+* the most likely date and the new price,
+* **why** the model says so, in steps that add up exactly to the number shown.
+
+A user can also set a walk-away price (the most they are willing to pay), and the alerts are recalculated against it.
+
+| Quick facts | |
 |---|---|
-| Backend / API | Python 3.11+ and FastAPI |
-| Forecasting + explanation | NumPy and SciPy (log-normal model of the gaps between price increases) |
-| Database | PostgreSQL 16+ (`psycopg`) |
-| Sign-in and email | Google OAuth 2.0 + Gmail API (gmail.readonly) |
-| Frontend | React 18 + Vite, hand-made SVG charts (no chart library) |
-| Tests | pytest (26 tests) |
+| Main forecast | Survival model: log-normal model of the gaps between price rises, blended with a category prior |
+| Machine-learning model | Logistic regression trained on the Kaggle dataset, shown as a second opinion (it raises no alerts) |
+| Evaluation | Leave-one-vendor-out test on 7 Indian vendors, 12-month horizon, 491 monthly predictions |
+| Stack | Python, FastAPI, PostgreSQL, React + Vite, pytest (42 tests) |
+| Demo | Works without a Google account (sample emails); real Gmail sync is optional |
 
-## 2. What to download (all free)
-1. **VS Code** - https://code.visualstudio.com
-2. **Python 3.11 or newer** - https://www.python.org/downloads/ (Windows: tick **"Add python.exe to PATH"**)
-3. **Node.js LTS** - https://nodejs.org
-4. **PostgreSQL 16 or newer** - https://www.postgresql.org/download/ (keep Server, pgAdmin 4, Command Line Tools; set a
-   password for `postgres`; port 5432; untick Stack Builder at the end)
-5. **The Kaggle dataset** (section 8) - needs a free Kaggle account
-6. Git (optional)
+## How it works
 
-## 3. Open the project
-Unzip, then VS Code -> File -> Open Folder -> the folder that directly contains `backend` and `frontend`.
-You will use two terminals (Terminal -> New Terminal, then the `+` button).
+### 1. Survival model (the default forecast)
 
-## 4. Create the database (once)
-pgAdmin 4 -> Servers -> PostgreSQL -> right-click **Databases -> Create -> Database...** -> name `pricewatch` -> Save.
+For each vendor we look at the months between its past price rises and model those gaps with a log-normal curve. If
+S(t) is the chance that a gap lasts longer than t months, and e is the months since the last rise, the risk of a rise
+within the next H months is:
 
-## 5. Start the backend (terminal 1)
+    R(H) = [ S(e) - S(e + H) ] / S(e)          H = 3, 6 or 12
+
+Example: if 80% of gaps last longer than 50 months and 60% last longer than 62, a vendor that has already waited 50
+months has a (80 - 60) / 80 = 25% chance of a rise in the next 12 months.
+
+* **Blending.** One vendor has only a few past rises, so its own gaps are mixed with the typical gaps of its category
+  (pseudo-count 2, spread never below 0.25). Indian gaps count with weight 1.0 and Kaggle (U.S.) gaps with weight 0.5.
+  A vendor with no gap of its own uses the category alone and is marked low confidence.
+* **Overdue rule.** If S(e) falls below 1%, the vendor is far beyond its usual pattern and the 12-month risk is set to 90%.
+* **Date and price.** The 10th, 50th and 90th percentiles of the remaining gap give an early, a middle (predicted) and a
+  late date. The predicted price is the last price times (1 + the median past increase), or +15% if there is none.
+
+### 2. Kaggle-trained model (second opinion)
+
+A logistic regression is trained only on the Kaggle file: monthly snapshots of 10 U.S. services (597 rows, 123 followed
+by a rise within 12 months). It uses two features: how long the vendor has waited compared with its usual gap, and
+whether a gap could be measured at all. The score is a starting value plus one push per feature, so the reasons are
+exact (the pushes equal the linear SHAP values on the log-odds). Inputs outside the training range are clipped to it.
+The feature set and the regularisation strength are chosen by leave-one-service-out log-loss on Kaggle only, never on
+the Indian data. The trained model is saved as `backend/models/kaggle_logreg.json`, which the app reads with NumPy only.
+
+### 3. Explanations
+
+Clicking a subscription opens its explanation page: price trend, insights, a **"why this risk?"** chart, the risk curve,
+what-if scenarios, the Kaggle second opinion, the same service in the U.S. and the evidence with a source link for
+every price event. The "why this risk?" chart splits the 12-month risk into three steps that add up to the final number:
+
+1. a typical vendor of the category right after a price change,
+2. the effect of how long ago the last change was,
+3. the effect of this vendor's own history.
+
+Each step is the difference between two runs of the same formula, so nothing is invented. A test checks that the steps
+add up for every subscription.
+
+## Data
+
+| Dataset | Content | Use |
+|---|---|---|
+| `backend/data/india_price_events.csv` | 34 price events for 7 Indian vendors (12 separate price rises), each with source URL and verification status | Main evaluation set and the Indian part of the category prior |
+| `backend/data/kaggle_streaming_prices.csv` | "Streaming Service Price History" by webdevbadger: 10 U.S. services, 777 prices, 16 increases, data until January 2024 | Category prior (weight 0.5) and training data of the logistic regression |
+
+The Kaggle dataset is credited to its author; its licence is on its source page:
+https://baselight.app/u/kaggle/dataset/webdevbadger_streaming_service_prices
+
+## Evaluation and results
+
+**Method.** Every Indian vendor is held out in turn. For each month, the model sees only data from before that month,
+builds its prior from the other vendors, and predicts "price rise within 12 months?". The answer is then compared with
+what really happened. The alert threshold is tuned on the other vendors' predictions. Baselines: B1 warns when the wait
+reaches the category's typical gap minus 12 months, B2 does the same with the vendor's own typical gap.
+
+**Survival model (India + Kaggle prior) on the 7 Indian vendors**
+
+| Measure | Result |
+|---|---|
+| Predictions / share followed by a rise | 491 / 11.4% |
+| Precision / recall / F1 | 0.337 / 0.50 / 0.40 (95% interval for F1: 0.13 to 0.57) |
+| F1 of the simple rules B1 / B2 | 0.29 / 0.27 |
+| Brier skill score | -0.21 (95% interval -0.89 to 0.14) |
+| Alerts | 9 alerts, 6 of them false (67%); median lead time 167 days |
+| Date error | median 7.3 months on 5 rises; the real date fell inside the 80% window 4 times out of 5 |
+
+Comparison of priors: India only F1 0.22, **India + Kaggle F1 0.40 (chosen)**, Kaggle only F1 0.37.
+
+**Success criteria (forecast part)**
+
+| ID | Target | Result | Met |
+|---|---|---|---|
+| SC1 | precision >= 0.40, recall >= 0.60, F1 >= 0.48 | 0.337, 0.50, 0.40 | No |
+| SC2 | F1 at least 0.05 above the better baseline; Brier skill >= 0.10 | F1 0.40 vs 0.29; Brier skill -0.21 | No |
+| SC3 | median date error <= 12 months; 80% window covers 65% to 90% | 7.3 months; 0.80 (n = 5) | Yes |
+| SC4 | false-alert share <= 60% and <= 0.5 false alerts per vendor-year | 0.67; 0.15 | No |
+| SC5 | >= 70% of true alerts >= 60 days ahead; median lead >= 120 days | 0.67; 167 days | No |
+
+**Kaggle-trained logistic regression**
+
+| Test | Logistic regression F1 | Survival model F1 |
+|---|---|---|
+| A. Inside Kaggle (leave one U.S. service out) | 0.40 | 0.39 |
+| B. Kaggle to India (trained on Kaggle only, tested on the 7 Indian vendors) | 0.19 | 0.40 |
+
+The model works inside Kaggle but does not transfer to India, because U.S. services raise prices more often and with
+shorter gaps than several Indian vendors. It is also over-confident: when it predicted 50% to 100%, a rise followed 15%
+of the time (79 cases). That is why it is shown only as a second opinion. A gradient-boosting model was also tried and did
+worse (too few price rises for a flexible model).
+
+Full tables: `backend/results/evaluation.md` and `backend/results/ml_evaluation.md` (JSON versions next to them).
+
+### Limitations
+
+* Only 7 Indian vendors and a handful of price rises, so every number has a wide confidence interval.
+* The percentages are not well calibrated (negative Brier skill): the model beats the simple rules on F1 but is worse than
+  always guessing the average rate when judged on probabilities.
+* The price data are assumed complete; a rise missing from the data counts as "no rise". Several Indian price events
+  have only one or two secondary sources (see the verification column of the CSV).
+* The Kaggle file covers U.S. services only and ends in January 2024.
+* Google sign-in runs in testing mode (listed test users; sign-ins expire after 7 days).
+
+## Reproduce the results (no database needed)
+
+The accuracy tests read the CSV files directly. In PowerShell, from the repository root (macOS or Linux: use
+`source .venv/bin/activate`):
+
+    cd backend
+    python -m venv .venv
+    .venv\Scripts\Activate.ps1
+    pip install -r requirements-dev.txt
+    python -m evaluation.run_evaluation        # survival model, baselines, success criteria -> backend/results/evaluation.*
+    python -m evaluation.show_numbers          # prints the counts behind every number above (read-only)
+
+The evaluation runs up to today's date, so a later run adds a few predictions and shifts the numbers slightly. To
+reproduce the saved results exactly, set the date first: `$env:TODAY_OVERRIDE="2026-11-23"` (PowerShell) before running.
+
+To retrain and test the Kaggle model: `pip install scikit-learn`, then `python -m evaluation.run_ml_evaluation`
+(or `--train-only` to retrain only). The running app does not need scikit-learn.
+
+`python -m pytest` runs the 42 automated tests (parser, Gmail sync, forecast, explanation, API, Kaggle model,
+evaluation). They need PostgreSQL as configured below and run in an isolated schema.
+
+## Run the app
+
+**Requirements:** Python 3.11+, Node.js LTS, PostgreSQL 16+ (create an empty database called `pricewatch`).
+
+**Backend** (terminal 1):
 
     cd backend
     python -m venv .venv
@@ -50,108 +164,66 @@ pgAdmin 4 -> Servers -> PostgreSQL -> right-click **Databases -> Create -> Datab
     pip install -r requirements-dev.txt
     copy .env.example .env
 
-(PowerShell blocking the activate line? Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, press Y, retry.
-Mac/Linux: `source .venv/bin/activate` and `cp .env.example .env`.)
-
-Open `backend\.env` and put your PostgreSQL password into the `DATABASE_URL` line (URL-encode special characters,
-`@` becomes `%40`). Save. Then:
+Open `backend\.env` and put your PostgreSQL password into the `DATABASE_URL` line (URL-encode special characters:
+`@` becomes `%40`). Then:
 
     python -m pytest
     python -m uvicorn app.main:app --reload --port 8000
 
-`python -m pytest` should end with **26 passed**. Check http://localhost:8000/api/health and http://localhost:8000/docs.
+Check http://localhost:8000/api/health (and the API docs at http://localhost:8000/docs).
 
-## 6. Start the frontend (terminal 2)
+**Frontend** (terminal 2):
 
     cd frontend
     npm install
     npm run dev
 
-Open http://localhost:5173, click **Try with demo data**, then **click a subscription row** (for example Amazon Prime).
+Open http://localhost:5173, click **Try with demo data**, then click a subscription row (for example Amazon Prime).
 
-## 7. If you already ran the previous version
-Unzip this one into a new folder, copy your old `backend\.env` into the new `backend` folder, and run the steps in
-sections 5 and 6 again. The database tables update themselves when the backend starts; no data is lost.
+<details>
+<summary>Optional: connect a real Gmail account</summary>
 
-## 8. Add the Kaggle dataset
-1. Log in at https://www.kaggle.com (free), search for **"Streaming Service Price History"** (author *webdevbadger*) and
-   click **Download**. Unzip it.
-2. Copy the CSV into `backend\data\` and rename it **`kaggle_streaming_prices.csv`**.
-3. Restart the backend. The dashboard card **Data sources** now shows the Kaggle dataset as loaded, and the U.S.
-   comparison chart appears for Amazon Prime, Netflix India and JioHotstar (vs Disney+).
-4. Re-run the accuracy test: `cd backend`, then `python -m evaluation.run_evaluation`, and reload the dashboard.
-   Then train and test the model on the Kaggle data: `pip install scikit-learn` and `python -m evaluation.run_ml_evaluation` (section 10b).
+1. In https://console.cloud.google.com create a project, enable the **Gmail API**, and set up the OAuth consent screen
+   (External; scopes `gmail.readonly`, `openid`, `email`; add your Gmail address under **Test users**).
+2. Create an OAuth client ID (Web application) with the redirect URI exactly `http://localhost:8000/api/auth/callback`.
+3. In `backend\.env` set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SECRET_KEY` and `TOKEN_ENCRYPTION_KEY`
+   (generate them with the commands written in `.env.example`) and restart the backend.
+4. Click **Connect Gmail**, then **Sync Gmail now**.
 
-The file has three columns (service, date, price); the loader finds them automatically and turns price changes into
-increase/cut events. If the layout is different, the Data sources card shows the exact problem and the columns it found.
-The loader was tested with a stand-in file in this layout, not the real download.
-`PRIOR_MODE` in `.env` chooses how the "typical gap" is built: `india`, `combined` (default) or `kaggle`.
+Never commit `.env`: it is listed in `.gitignore`.
+</details>
 
-## 9. How the explanation works (for your viva)
-The forecast is a small transparent model, so it can be explained exactly:
-* **Trend:** every known price change, the gaps between increases and the size of each increase.
-* **Why this risk?** The 12-month risk is split into 3 steps that add up to the final number: (1) a typical vendor of this
-  category right after a change, (2) the effect of how long ago the last change was, (3) the effect of this vendor's own
-  history. Test `test_explanation_adds_up_for_every_subscription` checks that the steps sum to the risk.
-* **What-if:** the same model with time moved on, gaps 20% shorter or longer, vendor-only or category-only.
-* **Evidence and confidence:** every row has its source and verification status; confidence is High/Medium/Low from the
-  number of known gaps.
+## Privacy and security
 
-## 10. Accuracy: be honest in the viva
-`python -m evaluation.run_evaluation` leaves one vendor out at a time and checks, month by month, whether a rise within
-12 months was predicted (results in `backend/results/evaluation.md`, shown on the Model accuracy card). With the real
-Kaggle file the default model (India + Kaggle prior) beats both simple rules on F1 (0.40 against 0.29), but its
-percentages are still worse than always guessing the average rate (negative Brier skill) and 4 of the 5 success criteria
-are not met. The reason is a data limit: 7 Indian vendors and only a handful of price increases. Say this plainly.
+* Read-only Gmail scope (`gmail.readonly`).
+* The Gmail search is limited to known vendor senders, and a message body is read only for emails that match the sender
+  allow-list and subject keywords.
+* The refresh token is encrypted at rest (Fernet). Secrets live in `.env`, never in the code.
+* A privacy audit table records what was read.
+* **Disconnect** revokes the Google token and permanently deletes every record of that user.
 
-## 10b. The model trained on the Kaggle dataset (faculty requirement)
-A logistic regression is trained **only on the Kaggle file** (monthly snapshots of the 10 U.S. services; label = "price
-rise in the next 12 months"). It is shown in the explanation view as card 6, "A second opinion", with its exact reasons
-(the score is a plain sum of one push per feature). It does **not** drive alerts: on the Indian vendors it scored lower
-than the survival model (see `backend/results/ml_evaluation.md`), and the card says so.
-* Install the training library once: `pip install scikit-learn` (the running app does not need it).
-* Train and test: `cd backend`, `python -m evaluation.run_ml_evaluation` (about one minute). It writes
-  `backend/models/kaggle_logreg.json` (the model the app loads), `backend/results/ml_evaluation.json` and `.md`.
-  `python -m evaluation.run_ml_evaluation --train-only` only retrains the model.
-* Two tests: **A** leave one U.S. service out; **B** train on Kaggle only and predict the 7 Indian vendors.
-  The feature set is chosen by the lowest leave-one-service-out log-loss on Kaggle, never on India.
-* Be ready to explain: why it did not transfer (U.S. gaps are shorter than several Indian ones), why 16 price increases
-  are too few for a flexible model (gradient boosting did worse), and that input clipping was added after a first test.
+## Repository layout
 
-## 11. Connect real Gmail (after the demo works)
-1. https://console.cloud.google.com -> new project **PriceWatch**.
-2. APIs & Services -> Library -> **Gmail API** -> Enable.
-3. OAuth consent screen (or "Google Auth Platform"): External; app name and your email; scopes `gmail.readonly`,
-   `openid`, `email`; add your team's Gmail addresses under **Test users**.
-4. Credentials -> Create credentials -> OAuth client ID -> Web application -> redirect URI exactly
-   `http://localhost:8000/api/auth/callback`. Copy the Client ID and secret.
-5. In `backend\.env` set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SECRET_KEY`
-   (`python -c "import secrets; print(secrets.token_hex(32))"`) and `TOKEN_ENCRYPTION_KEY`
-   (`python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`). Restart the backend.
-6. **Connect Gmail** now works ("app not verified": Advanced -> Go to PriceWatch). Then **Sync Gmail now**.
-Testing-mode sign-ins expire after 7 days. The live Gmail sync has not been tested against real Google (only a fake Gmail).
+    backend/app/forecast.py       survival model: risk score, predicted window and price, walk-away alerts
+    backend/app/history.py        price history of a plan and the weighted category prior
+    backend/app/explain.py        the step-by-step explanation of one subscription
+    backend/app/ml_model.py       the Kaggle-trained logistic regression (features, exact explanation, loader)
+    backend/app/email_parser.py   sender and subject check, price extraction
+    backend/app/gmail_client.py   Google sign-in and Gmail pipeline
+    backend/app/datasets.py       loaders for the Indian CSV and the Kaggle file
+    backend/app/main.py, db.py    web API and PostgreSQL tables
+    backend/evaluation/           accuracy tests and Kaggle-model training; results go to backend/results/
+    backend/models/               kaggle_logreg.json, the trained model the app loads
+    backend/data/                 the two datasets
+    backend/tests/                the 42 automated tests
+    backend/sample_emails/        12 sample emails for the demo and parser tests
+    frontend/src/                 React dashboard, explanation page and SVG charts
 
-## 12. Where things are
-    backend/app/main.py          web API
-    backend/app/explain.py       the explainable-AI view of one subscription
-    backend/app/forecast.py      risk score, predicted window and price, walk-away alerts
-    backend/app/ml_model.py      the Kaggle-trained logistic regression (features, exact explanation, loader)
-    backend/models/              kaggle_logreg.json: the trained model the app loads
-    backend/app/history.py       price history of a plan + weighted category prior
-    backend/app/datasets.py      Indian CSV + Kaggle loader (kept in sync with the files)
-    backend/app/email_parser.py  header check and price extraction
-    backend/app/gmail_client.py  Google sign-in and Gmail pipeline
-    backend/app/db.py            PostgreSQL tables and privacy audit
-    backend/evaluation/          offline accuracy test and Kaggle-model training/test; results in backend/results/
-    backend/data/                india_price_events.csv (+ put the Kaggle file here)
-    backend/queries.sql          example SQL for pgAdmin
-    frontend/src/                React dashboard, detail page and SVG charts
+## Team
 
-## 13. Troubleshooting
-* *"Could not open requirements file"*: wrong folder; `cd backend` first.
-* *"password authentication failed"*: wrong password in `DATABASE_URL`. *"connection refused"*: PostgreSQL is not running.
-* *"database pricewatch does not exist"*: create it (section 4).
-* *Frontend cannot reach the backend*: the backend (terminal 1) is not running on port 8000.
-* *Data sources card says "Could not read the file"*: the Kaggle CSV has a different layout; the message lists its columns.
-* *redirect_uri_mismatch*: the URI in Google must be exactly `http://localhost:8000/api/auth/callback`.
-* *access_denied*: your Gmail is not on the Test users list.
+| Member | Work |
+|---|---|
+| Harshit Dwivedi | Frontend, price data collection and loaders, accuracy evaluation |
+| Vaibhav Idupuluri | Backend, Gmail and security, email parser, forecasting model, Kaggle-trained model |
+
+An AI coding assistant (Claude) was used during development; each member can explain the modules listed under their name.

@@ -1,0 +1,22 @@
+{
+ "emails": 12,
+ "fields_correct": 84,
+ "fields_total": 84,
+ "field_accuracy": 1.0,
+ "per_field": {
+  "vendor": "12/12",
+  "email_type": "12/12",
+  "plan_name": "12/12",
+  "billing": "12/12",
+  "old_price": "12/12",
+  "new_price": "12/12",
+  "effective_date": "12/12"
+ },
+ "email_type_f1": {
+  "price_change_notice": 1.0,
+  "receipt": 1.0,
+  "skipped": 1.0
+ },
+ "mistakes": [],
+ "note": "Emails are synthetic and written by the team, so this measures our own templates only."
+}

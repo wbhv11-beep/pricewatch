@@ -1,0 +1,12 @@
+From: Amazon Prime <prime-update@amazon.in>
+To: demo.user@example.com
+Subject: Important: change to your Prime membership price
+Date: Thu, 21 Oct 2021 10:15:00 +0530
+Message-ID: <msg-0001@demo>
+
+[SYNTHETIC SAMPLE EMAIL - wording invented for the demo]
+Dear member,
+Your Prime membership fee will change from Rs. 999 to Rs. 1,499 per year,
+effective 14 December 2021. Existing members keep the old price until renewal.
+Plan: Prime (Annual)
+SENTINEL-DO-NOT-STORE: this line must never reach the database.

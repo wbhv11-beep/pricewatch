@@ -1,0 +1,453 @@
+{
+  "generated_on": "2026-11-23",
+  "horizon_months": 12,
+  "evaluation_end": "2026-11-23",
+  "kaggle_loaded": true,
+  "prior_comparison": {
+    "P1_india_only": {
+      "n_snapshots": 491,
+      "base_rate": 0.114,
+      "precision": 0.167,
+      "recall": 0.321,
+      "f1": 0.22,
+      "pr_auc": 0.391,
+      "brier": 0.139,
+      "brier_skill_score": -0.335,
+      "alerts": {
+        "n": 11,
+        "false_share": 0.818,
+        "false_per_vendor_year": 0.22,
+        "lead_median_days": 212,
+        "lead_share_60d": 1.0
+      },
+      "timing": {
+        "n": 5,
+        "median_abs_error_months": 7.0,
+        "interval_coverage": 0.8
+      },
+      "baselines": {
+        "B0_reactive": {
+          "note": "alerts only after the new price is charged: lead time 0 by definition"
+        },
+        "B1_category_rule": {
+          "precision": 0.236,
+          "recall": 0.821,
+          "f1": 0.367
+        },
+        "B2_vendor_rule": {
+          "precision": 0.178,
+          "recall": 0.821,
+          "f1": 0.293
+        },
+        "B3_base_rate": {
+          "brier": 0.104,
+          "note": "constant probability = the other vendors' hike rate"
+        }
+      },
+      "bootstrap_95ci": {
+        "f1": [
+          0.0,
+          0.447
+        ],
+        "brier_skill_score": [
+          -1.686,
+          0.169
+        ]
+      },
+      "vendors": [
+        {
+          "vendor": "Amazon Prime",
+          "threshold": 0.45,
+          "snapshots": 107,
+          "hikes_in_window": 2
+        },
+        {
+          "vendor": "Apple Music",
+          "threshold": 0.45,
+          "snapshots": 7,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "JioHotstar",
+          "threshold": 0.65,
+          "snapshots": 62,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "Netflix India",
+          "threshold": 0.45,
+          "snapshots": 113,
+          "hikes_in_window": 0
+        },
+        {
+          "vendor": "SonyLIV",
+          "threshold": 0.45,
+          "snapshots": 60,
+          "hikes_in_window": 0
+        },
+        {
+          "vendor": "Spotify",
+          "threshold": 0.65,
+          "snapshots": 71,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "YouTube Premium",
+          "threshold": 0.45,
+          "snapshots": 71,
+          "hikes_in_window": 1
+        }
+      ],
+      "n_vendors": 7
+    },
+    "P2_india_plus_kaggle": {
+      "n_snapshots": 491,
+      "base_rate": 0.114,
+      "precision": 0.337,
+      "recall": 0.5,
+      "f1": 0.403,
+      "pr_auc": 0.416,
+      "brier": 0.126,
+      "brier_skill_score": -0.21,
+      "alerts": {
+        "n": 9,
+        "false_share": 0.667,
+        "false_per_vendor_year": 0.147,
+        "lead_median_days": 167,
+        "lead_share_60d": 0.667
+      },
+      "timing": {
+        "n": 5,
+        "median_abs_error_months": 7.3,
+        "interval_coverage": 0.8
+      },
+      "baselines": {
+        "B0_reactive": {
+          "note": "alerts only after the new price is charged: lead time 0 by definition"
+        },
+        "B1_category_rule": {
+          "precision": 0.18,
+          "recall": 0.786,
+          "f1": 0.293
+        },
+        "B2_vendor_rule": {
+          "precision": 0.159,
+          "recall": 0.821,
+          "f1": 0.266
+        },
+        "B3_base_rate": {
+          "brier": 0.104,
+          "note": "constant probability = the other vendors' hike rate"
+        }
+      },
+      "bootstrap_95ci": {
+        "f1": [
+          0.133,
+          0.571
+        ],
+        "brier_skill_score": [
+          -0.888,
+          0.136
+        ]
+      },
+      "vendors": [
+        {
+          "vendor": "Amazon Prime",
+          "threshold": 0.45,
+          "snapshots": 107,
+          "hikes_in_window": 2
+        },
+        {
+          "vendor": "Apple Music",
+          "threshold": 0.45,
+          "snapshots": 7,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "JioHotstar",
+          "threshold": 0.45,
+          "snapshots": 62,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "Netflix India",
+          "threshold": 0.4,
+          "snapshots": 113,
+          "hikes_in_window": 0
+        },
+        {
+          "vendor": "SonyLIV",
+          "threshold": 0.45,
+          "snapshots": 60,
+          "hikes_in_window": 0
+        },
+        {
+          "vendor": "Spotify",
+          "threshold": 0.4,
+          "snapshots": 71,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "YouTube Premium",
+          "threshold": 0.45,
+          "snapshots": 71,
+          "hikes_in_window": 1
+        }
+      ],
+      "n_vendors": 7
+    },
+    "P3_kaggle_only": {
+      "n_snapshots": 491,
+      "base_rate": 0.114,
+      "precision": 0.289,
+      "recall": 0.5,
+      "f1": 0.366,
+      "pr_auc": 0.381,
+      "brier": 0.126,
+      "brier_skill_score": -0.211,
+      "alerts": {
+        "n": 11,
+        "false_share": 0.727,
+        "false_per_vendor_year": 0.196,
+        "lead_median_days": 167,
+        "lead_share_60d": 0.667
+      },
+      "timing": {
+        "n": 5,
+        "median_abs_error_months": 7.3,
+        "interval_coverage": 0.8
+      },
+      "baselines": {
+        "B0_reactive": {
+          "note": "alerts only after the new price is charged: lead time 0 by definition"
+        },
+        "B1_category_rule": {
+          "precision": 0.186,
+          "recall": 0.786,
+          "f1": 0.3
+        },
+        "B2_vendor_rule": {
+          "precision": 0.163,
+          "recall": 0.821,
+          "f1": 0.271
+        },
+        "B3_base_rate": {
+          "brier": 0.104,
+          "note": "constant probability = the other vendors' hike rate"
+        }
+      },
+      "bootstrap_95ci": {
+        "f1": [
+          0.097,
+          0.571
+        ],
+        "brier_skill_score": [
+          -1.02,
+          0.163
+        ]
+      },
+      "vendors": [
+        {
+          "vendor": "Amazon Prime",
+          "threshold": 0.45,
+          "snapshots": 107,
+          "hikes_in_window": 2
+        },
+        {
+          "vendor": "Apple Music",
+          "threshold": 0.45,
+          "snapshots": 7,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "JioHotstar",
+          "threshold": 0.45,
+          "snapshots": 62,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "Netflix India",
+          "threshold": 0.4,
+          "snapshots": 113,
+          "hikes_in_window": 0
+        },
+        {
+          "vendor": "SonyLIV",
+          "threshold": 0.45,
+          "snapshots": 60,
+          "hikes_in_window": 0
+        },
+        {
+          "vendor": "Spotify",
+          "threshold": 0.4,
+          "snapshots": 71,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "YouTube Premium",
+          "threshold": 0.45,
+          "snapshots": 71,
+          "hikes_in_window": 1
+        }
+      ],
+      "n_vendors": 7
+    }
+  },
+  "assumptions": [
+    "Evaluated on the Indian vendors, one series per vendor; each vendor is held out in turn.",
+    "Price-event data are assumed complete; a hike missing from the data counts as 'no hike'.",
+    "Alert thresholds are tuned on the other vendors' predictions (approximate nested tuning).",
+    "Very few events per vendor: all numbers have wide confidence intervals."
+  ],
+  "prior_decision": {
+    "rule": "P2 becomes the default only if its Brier skill score beats P1's by at least 0.05",
+    "chosen": "P2_india_plus_kaggle"
+  },
+  "success_criteria": [
+    {
+      "id": "SC1",
+      "target": "precision >= 0.40, recall >= 0.60, F1 >= 0.48 (H = 12 months)",
+      "value": "P 0.337, R 0.5, F1 0.403",
+      "met": false
+    },
+    {
+      "id": "SC2",
+      "target": "F1 at least 0.05 above the better of B1 and B2; Brier skill score >= 0.10",
+      "value": "F1 0.403 vs best baseline 0.293; BSS -0.21",
+      "met": false
+    },
+    {
+      "id": "SC3",
+      "target": "median absolute date error <= 12 months; 80% interval covers 65% to 90% of hikes",
+      "value": "error 7.3 months, coverage 0.8 (n=5)",
+      "met": true
+    },
+    {
+      "id": "SC4",
+      "target": "false-alert share <= 60% and <= 0.5 false alerts per vendor-year",
+      "value": "share 0.667, per vendor-year 0.147",
+      "met": false
+    },
+    {
+      "id": "SC5",
+      "target": ">= 70% of true alerts come >= 60 days ahead; median lead time >= 120 days",
+      "value": "share 0.667, median 167 days",
+      "met": false
+    }
+  ],
+  "kaggle_data_end": "2024-01-15",
+  "development_check_us": {
+    "n_snapshots": 597,
+    "base_rate": 0.206,
+    "precision": 0.257,
+    "recall": 0.837,
+    "f1": 0.393,
+    "pr_auc": 0.305,
+    "brier": 0.182,
+    "brier_skill_score": -0.077,
+    "alerts": {
+      "n": 42,
+      "false_share": 0.714,
+      "false_per_vendor_year": 0.603,
+      "lead_median_days": 288,
+      "lead_share_60d": 0.917
+    },
+    "timing": {
+      "n": 9,
+      "median_abs_error_months": 24.1,
+      "interval_coverage": 0.556
+    },
+    "baselines": {
+      "B0_reactive": {
+        "note": "alerts only after the new price is charged: lead time 0 by definition"
+      },
+      "B1_category_rule": {
+        "precision": 0.224,
+        "recall": 0.398,
+        "f1": 0.287
+      },
+      "B2_vendor_rule": {
+        "precision": 0.252,
+        "recall": 0.48,
+        "f1": 0.331
+      },
+      "B3_base_rate": {
+        "brier": 0.169,
+        "note": "constant probability = the other vendors' hike rate"
+      }
+    },
+    "bootstrap_95ci": {
+      "f1": [
+        0.244,
+        0.578
+      ],
+      "brier_skill_score": [
+        -0.352,
+        0.057
+      ]
+    },
+    "vendors": [
+      {
+        "vendor": "Amazon Prime Video (U.S.)",
+        "threshold": 0.1,
+        "snapshots": 76,
+        "hikes_in_window": 1
+      },
+      {
+        "vendor": "Apple TV+ (U.S.)",
+        "threshold": 0.1,
+        "snapshots": 33,
+        "hikes_in_window": 2
+      },
+      {
+        "vendor": "Crunchyroll (U.S.)",
+        "threshold": 0.1,
+        "snapshots": 24,
+        "hikes_in_window": 0
+      },
+      {
+        "vendor": "Disney+ (U.S.)",
+        "threshold": 0.1,
+        "snapshots": 33,
+        "hikes_in_window": 3
+      },
+      {
+        "vendor": "HBO Max (U.S.)",
+        "threshold": 0.1,
+        "snapshots": 27,
+        "hikes_in_window": 1
+      },
+      {
+        "vendor": "Hulu (U.S.)",
+        "threshold": 0.1,
+        "snapshots": 82,
+        "hikes_in_window": 3
+      },
+      {
+        "vendor": "Netflix (U.S.)",
+        "threshold": 0.1,
+        "snapshots": 133,
+        "hikes_in_window": 3
+      },
+      {
+        "vendor": "Paramount+ (U.S.)",
+        "threshold": 0.1,
+        "snapshots": 94,
+        "hikes_in_window": 1
+      },
+      {
+        "vendor": "Peacock (U.S.)",
+        "threshold": 0.1,
+        "snapshots": 25,
+        "hikes_in_window": 1
+      },
+      {
+        "vendor": "Shudder (U.S.)",
+        "threshold": 0.1,
+        "snapshots": 70,
+        "hikes_in_window": 1
+      }
+    ],
+    "n_vendors": 10
+  }
+}

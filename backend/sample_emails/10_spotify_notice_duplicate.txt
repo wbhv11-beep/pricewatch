@@ -1,0 +1,11 @@
+From: Spotify <no-reply@spotify.com>
+To: demo.user@example.com
+Subject: Changes to your Premium subscription price
+Date: Tue, 05 Aug 2025 12:00:00 +0530
+Message-ID: <msg-0003@demo>
+
+[SYNTHETIC SAMPLE EMAIL - same Message-ID as email 03, should be flagged as duplicate]
+Your Premium Individual price will go from INR 119 to INR 139 per month,
+effective August 15, 2025.
+Plan: Individual (Monthly)
+SENTINEL-DO-NOT-STORE: this line must never reach the database.

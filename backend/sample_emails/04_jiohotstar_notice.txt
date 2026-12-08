@@ -1,0 +1,11 @@
+From: JioHotstar <no-reply@hotstar.com>
+To: demo.user@example.com
+Subject: Subscription price update for your Premium plan
+Date: Mon, 12 Jan 2026 08:30:00 +0530
+Message-ID: <msg-0004@demo>
+
+[SYNTHETIC SAMPLE EMAIL - wording invented for the demo]
+We are revising prices. Your Premium plan will change from ₹1,499 to ₹2,199 per year
+w.e.f. 28 January 2026.
+Plan: Premium (Annual)
+SENTINEL-DO-NOT-STORE: this line must never reach the database.

@@ -1,0 +1,1288 @@
+{
+  "generated_on": "2026-11-23",
+  "horizon_months": 12,
+  "kaggle_data_end": "2024-01-15",
+  "model": {
+    "features": [
+      "overdue_ratio",
+      "has_gap"
+    ],
+    "feature_set": "ratio",
+    "mean": [
+      0.038388270183306185,
+      0.1541038525963149
+    ],
+    "scale": [
+      0.1452196091886131,
+      0.36104827268841516
+    ],
+    "coef": [
+      0.29736121213781086,
+      0.22085996460306195
+    ],
+    "intercept": -1.3970692293205353,
+    "C": 0.01,
+    "lo": [
+      0.0,
+      0.0
+    ],
+    "hi": [
+      1.2551440329218106,
+      1.0
+    ],
+    "threshold": 0.2,
+    "trained_on": "Kaggle: Streaming Service Price History (U.S.), 10 services",
+    "n_train": 597,
+    "n_positive": 123,
+    "base_rate": 0.206,
+    "services": [
+      "Amazon Prime Video (U.S.)",
+      "Apple TV+ (U.S.)",
+      "Crunchyroll (U.S.)",
+      "Disney+ (U.S.)",
+      "HBO Max (U.S.)",
+      "Hulu (U.S.)",
+      "Netflix (U.S.)",
+      "Paramount+ (U.S.)",
+      "Peacock (U.S.)",
+      "Shudder (U.S.)"
+    ],
+    "data_end": "2024-01-15",
+    "horizon_months": 12,
+    "selection": {
+      "full": {
+        "C": 0.003,
+        "threshold": 0.25,
+        "loso_logloss": 0.4998,
+        "logloss_by_C": {
+          "0.0003": 0.5175,
+          "0.001": 0.5061,
+          "0.003": 0.4998,
+          "0.01": 0.5092,
+          "0.03": 0.5274,
+          "0.1": 0.553,
+          "0.3": 0.5972,
+          "1.0": 0.6907,
+          "3.0": 0.8221,
+          "10.0": 0.9654
+        }
+      },
+      "scale_free": {
+        "C": 0.01,
+        "threshold": 0.2,
+        "loso_logloss": 0.4902,
+        "logloss_by_C": {
+          "0.0003": 0.5187,
+          "0.001": 0.5067,
+          "0.003": 0.4942,
+          "0.01": 0.4902,
+          "0.03": 0.495,
+          "0.1": 0.506,
+          "0.3": 0.52,
+          "1.0": 0.5388,
+          "3.0": 0.5562,
+          "10.0": 0.5708
+        }
+      },
+      "ratio": {
+        "C": 0.01,
+        "threshold": 0.2,
+        "loso_logloss": 0.4871,
+        "logloss_by_C": {
+          "0.0003": 0.5215,
+          "0.001": 0.5122,
+          "0.003": 0.4978,
+          "0.01": 0.4871,
+          "0.03": 0.4881,
+          "0.1": 0.4939,
+          "0.3": 0.4988,
+          "1.0": 0.5023,
+          "3.0": 0.5038,
+          "10.0": 0.5044
+        }
+      }
+    },
+    "constant_loso_logloss": 0.5265,
+    "generated_on": "2026-11-23"
+  },
+  "notes": [
+    "Training uses only the Kaggle file. Test A leaves one U.S. service out; test B predicts the Indian vendors, which the model never saw.",
+    "C and the alert threshold are chosen by an inner leave-one-service-out loop on the training services only.",
+    "The deployed feature set is the one with the lowest leave-one-service-out log-loss on Kaggle; its test-A scores are therefore slightly optimistic. Test B does not take part in the choice.",
+    "Inputs outside the range seen in training are clipped to that range, so the model never extrapolates.",
+    "A U.S. service of the same company as an Indian vendor is left out of that vendor's training set.",
+    "Snapshots whose 12-month window reaches past the end of the Kaggle file are not used.",
+    "A classifier gives no predicted date, so date error and interval coverage are not reported for it.",
+    "Very few price increases: all numbers have wide confidence intervals."
+  ],
+  "within_kaggle": {
+    "logistic_full": {
+      "n_snapshots": 597,
+      "base_rate": 0.206,
+      "precision": 0.463,
+      "recall": 0.309,
+      "f1": 0.371,
+      "pr_auc": 0.394,
+      "brier": 0.167,
+      "brier_skill_score": 0.012,
+      "alerts": {
+        "n": 11,
+        "false_share": 0.545,
+        "false_per_vendor_year": 0.121,
+        "lead_median_days": 304,
+        "lead_share_60d": 1.0
+      },
+      "timing": {
+        "n": 0,
+        "median_abs_error_months": null,
+        "interval_coverage": null
+      },
+      "baselines": {
+        "B0_reactive": {
+          "note": "alerts only after the new price is charged: lead time 0 by definition"
+        },
+        "B1_category_rule": {
+          "precision": 0.224,
+          "recall": 0.398,
+          "f1": 0.287
+        },
+        "B2_vendor_rule": {
+          "precision": 0.252,
+          "recall": 0.48,
+          "f1": 0.331
+        },
+        "B3_base_rate": {
+          "brier": 0.169,
+          "note": "constant probability = the other vendors' hike rate"
+        }
+      },
+      "bootstrap_95ci": {
+        "f1": [
+          0.095,
+          0.531
+        ],
+        "brier_skill_score": [
+          -0.098,
+          0.089
+        ]
+      },
+      "calibration": [
+        {
+          "bin": "0% to 10%",
+          "lo": 0.0,
+          "hi": 0.1,
+          "n": 15,
+          "mean_predicted": 0.086,
+          "observed_rate": 0.067
+        },
+        {
+          "bin": "10% to 20%",
+          "lo": 0.1,
+          "hi": 0.2,
+          "n": 326,
+          "mean_predicted": 0.162,
+          "observed_rate": 0.15
+        },
+        {
+          "bin": "20% to 30%",
+          "lo": 0.2,
+          "hi": 0.3,
+          "n": 188,
+          "mean_predicted": 0.223,
+          "observed_rate": 0.234
+        },
+        {
+          "bin": "30% to 50%",
+          "lo": 0.3,
+          "hi": 0.5,
+          "n": 19,
+          "mean_predicted": 0.339,
+          "observed_rate": 0.684
+        },
+        {
+          "bin": "50% to 100%",
+          "lo": 0.5,
+          "hi": 1.0,
+          "n": 49,
+          "mean_predicted": 0.701,
+          "observed_rate": 0.327
+        }
+      ],
+      "n_vendors": 10,
+      "thresholds": {
+        "Amazon Prime Video (U.S.)": 0.25,
+        "Apple TV+ (U.S.)": 0.2,
+        "Crunchyroll (U.S.)": 0.25,
+        "Disney+ (U.S.)": 0.2,
+        "HBO Max (U.S.)": 0.2,
+        "Hulu (U.S.)": 0.3,
+        "Netflix (U.S.)": 0.3,
+        "Paramount+ (U.S.)": 0.25,
+        "Peacock (U.S.)": 0.2,
+        "Shudder (U.S.)": 0.25
+      }
+    },
+    "logistic_scale_free": {
+      "n_snapshots": 597,
+      "base_rate": 0.206,
+      "precision": 0.408,
+      "recall": 0.252,
+      "f1": 0.312,
+      "pr_auc": 0.27,
+      "brier": 0.161,
+      "brier_skill_score": 0.049,
+      "alerts": {
+        "n": 9,
+        "false_share": 0.556,
+        "false_per_vendor_year": 0.101,
+        "lead_median_days": 289,
+        "lead_share_60d": 1.0
+      },
+      "timing": {
+        "n": 0,
+        "median_abs_error_months": null,
+        "interval_coverage": null
+      },
+      "baselines": {
+        "B0_reactive": {
+          "note": "alerts only after the new price is charged: lead time 0 by definition"
+        },
+        "B1_category_rule": {
+          "precision": 0.224,
+          "recall": 0.398,
+          "f1": 0.287
+        },
+        "B2_vendor_rule": {
+          "precision": 0.252,
+          "recall": 0.48,
+          "f1": 0.331
+        },
+        "B3_base_rate": {
+          "brier": 0.169,
+          "note": "constant probability = the other vendors' hike rate"
+        }
+      },
+      "bootstrap_95ci": {
+        "f1": [
+          0.007,
+          0.457
+        ],
+        "brier_skill_score": [
+          -0.049,
+          0.132
+        ]
+      },
+      "calibration": [
+        {
+          "bin": "0% to 10%",
+          "lo": 0.0,
+          "hi": 0.1,
+          "n": 4,
+          "mean_predicted": 0.086,
+          "observed_rate": 0.5
+        },
+        {
+          "bin": "10% to 20%",
+          "lo": 0.1,
+          "hi": 0.2,
+          "n": 514,
+          "mean_predicted": 0.172,
+          "observed_rate": 0.169
+        },
+        {
+          "bin": "20% to 30%",
+          "lo": 0.2,
+          "hi": 0.3,
+          "n": 6,
+          "mean_predicted": 0.242,
+          "observed_rate": 0.5
+        },
+        {
+          "bin": "30% to 50%",
+          "lo": 0.3,
+          "hi": 0.5,
+          "n": 50,
+          "mean_predicted": 0.438,
+          "observed_rate": 0.34
+        },
+        {
+          "bin": "50% to 100%",
+          "lo": 0.5,
+          "hi": 1.0,
+          "n": 23,
+          "mean_predicted": 0.547,
+          "observed_rate": 0.609
+        }
+      ],
+      "n_vendors": 10,
+      "thresholds": {
+        "Amazon Prime Video (U.S.)": 0.25,
+        "Apple TV+ (U.S.)": 0.2,
+        "Crunchyroll (U.S.)": 0.25,
+        "Disney+ (U.S.)": 0.2,
+        "HBO Max (U.S.)": 0.2,
+        "Hulu (U.S.)": 0.25,
+        "Netflix (U.S.)": 0.3,
+        "Paramount+ (U.S.)": 0.25,
+        "Peacock (U.S.)": 0.2,
+        "Shudder (U.S.)": 0.25
+      }
+    },
+    "logistic_ratio": {
+      "n_snapshots": 597,
+      "base_rate": 0.206,
+      "precision": 0.483,
+      "recall": 0.341,
+      "f1": 0.4,
+      "pr_auc": 0.348,
+      "brier": 0.157,
+      "brier_skill_score": 0.074,
+      "alerts": {
+        "n": 11,
+        "false_share": 0.455,
+        "false_per_vendor_year": 0.101,
+        "lead_median_days": 289,
+        "lead_share_60d": 0.833
+      },
+      "timing": {
+        "n": 0,
+        "median_abs_error_months": null,
+        "interval_coverage": null
+      },
+      "baselines": {
+        "B0_reactive": {
+          "note": "alerts only after the new price is charged: lead time 0 by definition"
+        },
+        "B1_category_rule": {
+          "precision": 0.224,
+          "recall": 0.398,
+          "f1": 0.287
+        },
+        "B2_vendor_rule": {
+          "precision": 0.252,
+          "recall": 0.48,
+          "f1": 0.331
+        },
+        "B3_base_rate": {
+          "brier": 0.169,
+          "note": "constant probability = the other vendors' hike rate"
+        }
+      },
+      "bootstrap_95ci": {
+        "f1": [
+          0.034,
+          0.637
+        ],
+        "brier_skill_score": [
+          -0.033,
+          0.128
+        ]
+      },
+      "calibration": [
+        {
+          "bin": "0% to 10%",
+          "lo": 0.0,
+          "hi": 0.1,
+          "n": 0,
+          "mean_predicted": null,
+          "observed_rate": null
+        },
+        {
+          "bin": "10% to 20%",
+          "lo": 0.1,
+          "hi": 0.2,
+          "n": 511,
+          "mean_predicted": 0.178,
+          "observed_rate": 0.16
+        },
+        {
+          "bin": "20% to 30%",
+          "lo": 0.2,
+          "hi": 0.3,
+          "n": 18,
+          "mean_predicted": 0.251,
+          "observed_rate": 0.611
+        },
+        {
+          "bin": "30% to 50%",
+          "lo": 0.3,
+          "hi": 0.5,
+          "n": 68,
+          "mean_predicted": 0.404,
+          "observed_rate": 0.441
+        },
+        {
+          "bin": "50% to 100%",
+          "lo": 0.5,
+          "hi": 1.0,
+          "n": 0,
+          "mean_predicted": null,
+          "observed_rate": null
+        }
+      ],
+      "n_vendors": 10,
+      "thresholds": {
+        "Amazon Prime Video (U.S.)": 0.25,
+        "Apple TV+ (U.S.)": 0.2,
+        "Crunchyroll (U.S.)": 0.25,
+        "Disney+ (U.S.)": 0.1,
+        "HBO Max (U.S.)": 0.2,
+        "Hulu (U.S.)": 0.3,
+        "Netflix (U.S.)": 0.25,
+        "Paramount+ (U.S.)": 0.25,
+        "Peacock (U.S.)": 0.2,
+        "Shudder (U.S.)": 0.25
+      }
+    },
+    "gradient_boosting": {
+      "n_snapshots": 597,
+      "base_rate": 0.206,
+      "precision": 0.213,
+      "recall": 0.309,
+      "f1": 0.252,
+      "pr_auc": 0.291,
+      "brier": 0.203,
+      "brier_skill_score": -0.199,
+      "alerts": {
+        "n": 21,
+        "false_share": 0.762,
+        "false_per_vendor_year": 0.322,
+        "lead_median_days": 273,
+        "lead_share_60d": 1.0
+      },
+      "timing": {
+        "n": 0,
+        "median_abs_error_months": null,
+        "interval_coverage": null
+      },
+      "baselines": {
+        "B0_reactive": {
+          "note": "alerts only after the new price is charged: lead time 0 by definition"
+        },
+        "B1_category_rule": {
+          "precision": 0.224,
+          "recall": 0.398,
+          "f1": 0.287
+        },
+        "B2_vendor_rule": {
+          "precision": 0.252,
+          "recall": 0.48,
+          "f1": 0.331
+        },
+        "B3_base_rate": {
+          "brier": 0.169,
+          "note": "constant probability = the other vendors' hike rate"
+        }
+      },
+      "bootstrap_95ci": {
+        "f1": [
+          0.032,
+          0.373
+        ],
+        "brier_skill_score": [
+          -0.463,
+          0.056
+        ]
+      },
+      "calibration": [
+        {
+          "bin": "0% to 10%",
+          "lo": 0.0,
+          "hi": 0.1,
+          "n": 248,
+          "mean_predicted": 0.067,
+          "observed_rate": 0.153
+        },
+        {
+          "bin": "10% to 20%",
+          "lo": 0.1,
+          "hi": 0.2,
+          "n": 149,
+          "mean_predicted": 0.134,
+          "observed_rate": 0.315
+        },
+        {
+          "bin": "20% to 30%",
+          "lo": 0.2,
+          "hi": 0.3,
+          "n": 68,
+          "mean_predicted": 0.261,
+          "observed_rate": 0.0
+        },
+        {
+          "bin": "30% to 50%",
+          "lo": 0.3,
+          "hi": 0.5,
+          "n": 43,
+          "mean_predicted": 0.337,
+          "observed_rate": 0.0
+        },
+        {
+          "bin": "50% to 100%",
+          "lo": 0.5,
+          "hi": 1.0,
+          "n": 89,
+          "mean_predicted": 0.87,
+          "observed_rate": 0.427
+        }
+      ],
+      "n_vendors": 10,
+      "thresholds": {
+        "Amazon Prime Video (U.S.)": 0.15,
+        "Apple TV+ (U.S.)": 0.75,
+        "Crunchyroll (U.S.)": 0.7,
+        "Disney+ (U.S.)": 0.1,
+        "HBO Max (U.S.)": 0.5,
+        "Hulu (U.S.)": 0.7,
+        "Netflix (U.S.)": 0.2,
+        "Paramount+ (U.S.)": 0.15,
+        "Peacock (U.S.)": 0.45,
+        "Shudder (U.S.)": 0.45
+      }
+    },
+    "survival_model": {
+      "n_snapshots": 597,
+      "base_rate": 0.206,
+      "precision": 0.257,
+      "recall": 0.837,
+      "f1": 0.393,
+      "pr_auc": 0.305,
+      "brier": 0.182,
+      "brier_skill_score": -0.077,
+      "alerts": {
+        "n": 42,
+        "false_share": 0.714,
+        "false_per_vendor_year": 0.603,
+        "lead_median_days": 288,
+        "lead_share_60d": 0.917
+      },
+      "timing": {
+        "n": 9,
+        "median_abs_error_months": 24.1,
+        "interval_coverage": 0.556
+      },
+      "baselines": {
+        "B0_reactive": {
+          "note": "alerts only after the new price is charged: lead time 0 by definition"
+        },
+        "B1_category_rule": {
+          "precision": 0.224,
+          "recall": 0.398,
+          "f1": 0.287
+        },
+        "B2_vendor_rule": {
+          "precision": 0.252,
+          "recall": 0.48,
+          "f1": 0.331
+        },
+        "B3_base_rate": {
+          "brier": 0.169,
+          "note": "constant probability = the other vendors' hike rate"
+        }
+      },
+      "bootstrap_95ci": {
+        "f1": [
+          0.244,
+          0.578
+        ],
+        "brier_skill_score": [
+          -0.352,
+          0.057
+        ]
+      },
+      "vendors": [
+        {
+          "vendor": "Amazon Prime Video (U.S.)",
+          "threshold": 0.1,
+          "snapshots": 76,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "Apple TV+ (U.S.)",
+          "threshold": 0.1,
+          "snapshots": 33,
+          "hikes_in_window": 2
+        },
+        {
+          "vendor": "Crunchyroll (U.S.)",
+          "threshold": 0.1,
+          "snapshots": 24,
+          "hikes_in_window": 0
+        },
+        {
+          "vendor": "Disney+ (U.S.)",
+          "threshold": 0.1,
+          "snapshots": 33,
+          "hikes_in_window": 3
+        },
+        {
+          "vendor": "HBO Max (U.S.)",
+          "threshold": 0.1,
+          "snapshots": 27,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "Hulu (U.S.)",
+          "threshold": 0.1,
+          "snapshots": 82,
+          "hikes_in_window": 3
+        },
+        {
+          "vendor": "Netflix (U.S.)",
+          "threshold": 0.1,
+          "snapshots": 133,
+          "hikes_in_window": 3
+        },
+        {
+          "vendor": "Paramount+ (U.S.)",
+          "threshold": 0.1,
+          "snapshots": 94,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "Peacock (U.S.)",
+          "threshold": 0.1,
+          "snapshots": 25,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "Shudder (U.S.)",
+          "threshold": 0.1,
+          "snapshots": 70,
+          "hikes_in_window": 1
+        }
+      ],
+      "n_vendors": 10
+    }
+  },
+  "transfer_to_india": {
+    "logistic_full": {
+      "n_snapshots": 491,
+      "base_rate": 0.114,
+      "precision": 0.103,
+      "recall": 0.214,
+      "f1": 0.139,
+      "pr_auc": 0.17,
+      "brier": 0.147,
+      "brier_skill_score": -0.408,
+      "alerts": {
+        "n": 12,
+        "false_share": 0.917,
+        "false_per_vendor_year": 0.269,
+        "lead_median_days": 166,
+        "lead_share_60d": 1.0
+      },
+      "timing": {
+        "n": 0,
+        "median_abs_error_months": null,
+        "interval_coverage": null
+      },
+      "baselines": {
+        "B0_reactive": {
+          "note": "alerts only after the new price is charged: lead time 0 by definition"
+        },
+        "B1_category_rule": {
+          "precision": 0.18,
+          "recall": 0.786,
+          "f1": 0.293
+        },
+        "B2_vendor_rule": {
+          "precision": 0.159,
+          "recall": 0.821,
+          "f1": 0.266
+        },
+        "B3_base_rate": {
+          "brier": 0.104,
+          "note": "constant probability = the other vendors' hike rate"
+        }
+      },
+      "bootstrap_95ci": {
+        "f1": [
+          0.0,
+          0.191
+        ],
+        "brier_skill_score": [
+          -0.993,
+          0.031
+        ]
+      },
+      "calibration": [
+        {
+          "bin": "0% to 10%",
+          "lo": 0.0,
+          "hi": 0.1,
+          "n": 0,
+          "mean_predicted": null,
+          "observed_rate": null
+        },
+        {
+          "bin": "10% to 20%",
+          "lo": 0.1,
+          "hi": 0.2,
+          "n": 304,
+          "mean_predicted": 0.166,
+          "observed_rate": 0.112
+        },
+        {
+          "bin": "20% to 30%",
+          "lo": 0.2,
+          "hi": 0.3,
+          "n": 77,
+          "mean_predicted": 0.238,
+          "observed_rate": 0.13
+        },
+        {
+          "bin": "30% to 50%",
+          "lo": 0.3,
+          "hi": 0.5,
+          "n": 34,
+          "mean_predicted": 0.392,
+          "observed_rate": 0.0
+        },
+        {
+          "bin": "50% to 100%",
+          "lo": 0.5,
+          "hi": 1.0,
+          "n": 76,
+          "mean_predicted": 0.628,
+          "observed_rate": 0.158
+        }
+      ],
+      "n_vendors": 7,
+      "thresholds": {
+        "Amazon Prime": 0.25,
+        "Apple Music": 0.25,
+        "JioHotstar": 0.2,
+        "Netflix India": 0.3,
+        "SonyLIV": 0.25,
+        "Spotify": 0.25,
+        "YouTube Premium": 0.25
+      },
+      "fit_per_vendor": {
+        "Amazon Prime": {
+          "C": 0.003,
+          "trained_on_services": 9
+        },
+        "Apple Music": {
+          "C": 0.003,
+          "trained_on_services": 10
+        },
+        "JioHotstar": {
+          "C": 0.003,
+          "trained_on_services": 9
+        },
+        "Netflix India": {
+          "C": 0.01,
+          "trained_on_services": 9
+        },
+        "SonyLIV": {
+          "C": 0.003,
+          "trained_on_services": 10
+        },
+        "Spotify": {
+          "C": 0.003,
+          "trained_on_services": 10
+        },
+        "YouTube Premium": {
+          "C": 0.003,
+          "trained_on_services": 10
+        }
+      }
+    },
+    "logistic_scale_free": {
+      "n_snapshots": 491,
+      "base_rate": 0.114,
+      "precision": 0.103,
+      "recall": 0.214,
+      "f1": 0.139,
+      "pr_auc": 0.107,
+      "brier": 0.186,
+      "brier_skill_score": -0.784,
+      "alerts": {
+        "n": 12,
+        "false_share": 0.917,
+        "false_per_vendor_year": 0.269,
+        "lead_median_days": 166,
+        "lead_share_60d": 1.0
+      },
+      "timing": {
+        "n": 0,
+        "median_abs_error_months": null,
+        "interval_coverage": null
+      },
+      "baselines": {
+        "B0_reactive": {
+          "note": "alerts only after the new price is charged: lead time 0 by definition"
+        },
+        "B1_category_rule": {
+          "precision": 0.18,
+          "recall": 0.786,
+          "f1": 0.293
+        },
+        "B2_vendor_rule": {
+          "precision": 0.159,
+          "recall": 0.821,
+          "f1": 0.266
+        },
+        "B3_base_rate": {
+          "brier": 0.104,
+          "note": "constant probability = the other vendors' hike rate"
+        }
+      },
+      "bootstrap_95ci": {
+        "f1": [
+          0.0,
+          0.191
+        ],
+        "brier_skill_score": [
+          -1.868,
+          0.0
+        ]
+      },
+      "calibration": [
+        {
+          "bin": "0% to 10%",
+          "lo": 0.0,
+          "hi": 0.1,
+          "n": 0,
+          "mean_predicted": null,
+          "observed_rate": null
+        },
+        {
+          "bin": "10% to 20%",
+          "lo": 0.1,
+          "hi": 0.2,
+          "n": 374,
+          "mean_predicted": 0.166,
+          "observed_rate": 0.118
+        },
+        {
+          "bin": "20% to 30%",
+          "lo": 0.2,
+          "hi": 0.3,
+          "n": 0,
+          "mean_predicted": null,
+          "observed_rate": null
+        },
+        {
+          "bin": "30% to 50%",
+          "lo": 0.3,
+          "hi": 0.5,
+          "n": 25,
+          "mean_predicted": 0.387,
+          "observed_rate": 0.0
+        },
+        {
+          "bin": "50% to 100%",
+          "lo": 0.5,
+          "hi": 1.0,
+          "n": 92,
+          "mean_predicted": 0.776,
+          "observed_rate": 0.13
+        }
+      ],
+      "n_vendors": 7,
+      "thresholds": {
+        "Amazon Prime": 0.25,
+        "Apple Music": 0.2,
+        "JioHotstar": 0.2,
+        "Netflix India": 0.3,
+        "SonyLIV": 0.2,
+        "Spotify": 0.2,
+        "YouTube Premium": 0.2
+      },
+      "fit_per_vendor": {
+        "Amazon Prime": {
+          "C": 0.01,
+          "trained_on_services": 9
+        },
+        "Apple Music": {
+          "C": 0.01,
+          "trained_on_services": 10
+        },
+        "JioHotstar": {
+          "C": 0.003,
+          "trained_on_services": 9
+        },
+        "Netflix India": {
+          "C": 0.01,
+          "trained_on_services": 9
+        },
+        "SonyLIV": {
+          "C": 0.01,
+          "trained_on_services": 10
+        },
+        "Spotify": {
+          "C": 0.01,
+          "trained_on_services": 10
+        },
+        "YouTube Premium": {
+          "C": 0.01,
+          "trained_on_services": 10
+        }
+      }
+    },
+    "logistic_ratio": {
+      "n_snapshots": 491,
+      "base_rate": 0.114,
+      "precision": 0.123,
+      "recall": 0.393,
+      "f1": 0.187,
+      "pr_auc": 0.117,
+      "brier": 0.168,
+      "brier_skill_score": -0.607,
+      "alerts": {
+        "n": 18,
+        "false_share": 0.889,
+        "false_per_vendor_year": 0.391,
+        "lead_median_days": 141,
+        "lead_share_60d": 1.0
+      },
+      "timing": {
+        "n": 0,
+        "median_abs_error_months": null,
+        "interval_coverage": null
+      },
+      "baselines": {
+        "B0_reactive": {
+          "note": "alerts only after the new price is charged: lead time 0 by definition"
+        },
+        "B1_category_rule": {
+          "precision": 0.18,
+          "recall": 0.786,
+          "f1": 0.293
+        },
+        "B2_vendor_rule": {
+          "precision": 0.159,
+          "recall": 0.821,
+          "f1": 0.266
+        },
+        "B3_base_rate": {
+          "brier": 0.104,
+          "note": "constant probability = the other vendors' hike rate"
+        }
+      },
+      "bootstrap_95ci": {
+        "f1": [
+          0.0,
+          0.25
+        ],
+        "brier_skill_score": [
+          -1.435,
+          0.0
+        ]
+      },
+      "calibration": [
+        {
+          "bin": "0% to 10%",
+          "lo": 0.0,
+          "hi": 0.1,
+          "n": 0,
+          "mean_predicted": null,
+          "observed_rate": null
+        },
+        {
+          "bin": "10% to 20%",
+          "lo": 0.1,
+          "hi": 0.2,
+          "n": 374,
+          "mean_predicted": 0.173,
+          "observed_rate": 0.118
+        },
+        {
+          "bin": "20% to 30%",
+          "lo": 0.2,
+          "hi": 0.3,
+          "n": 8,
+          "mean_predicted": 0.289,
+          "observed_rate": 0.0
+        },
+        {
+          "bin": "30% to 50%",
+          "lo": 0.3,
+          "hi": 0.5,
+          "n": 30,
+          "mean_predicted": 0.379,
+          "observed_rate": 0.0
+        },
+        {
+          "bin": "50% to 100%",
+          "lo": 0.5,
+          "hi": 1.0,
+          "n": 79,
+          "mean_predicted": 0.749,
+          "observed_rate": 0.152
+        }
+      ],
+      "n_vendors": 7,
+      "thresholds": {
+        "Amazon Prime": 0.25,
+        "Apple Music": 0.2,
+        "JioHotstar": 0.1,
+        "Netflix India": 0.25,
+        "SonyLIV": 0.2,
+        "Spotify": 0.2,
+        "YouTube Premium": 0.2
+      },
+      "fit_per_vendor": {
+        "Amazon Prime": {
+          "C": 0.01,
+          "trained_on_services": 9
+        },
+        "Apple Music": {
+          "C": 0.01,
+          "trained_on_services": 10
+        },
+        "JioHotstar": {
+          "C": 0.003,
+          "trained_on_services": 9
+        },
+        "Netflix India": {
+          "C": 0.01,
+          "trained_on_services": 9
+        },
+        "SonyLIV": {
+          "C": 0.01,
+          "trained_on_services": 10
+        },
+        "Spotify": {
+          "C": 0.01,
+          "trained_on_services": 10
+        },
+        "YouTube Premium": {
+          "C": 0.01,
+          "trained_on_services": 10
+        }
+      }
+    },
+    "gradient_boosting": {
+      "n_snapshots": 491,
+      "base_rate": 0.114,
+      "precision": 0.113,
+      "recall": 0.339,
+      "f1": 0.17,
+      "pr_auc": 0.109,
+      "brier": 0.252,
+      "brier_skill_score": -1.417,
+      "alerts": {
+        "n": 17,
+        "false_share": 0.882,
+        "false_per_vendor_year": 0.367,
+        "lead_median_days": 218,
+        "lead_share_60d": 1.0
+      },
+      "timing": {
+        "n": 0,
+        "median_abs_error_months": null,
+        "interval_coverage": null
+      },
+      "baselines": {
+        "B0_reactive": {
+          "note": "alerts only after the new price is charged: lead time 0 by definition"
+        },
+        "B1_category_rule": {
+          "precision": 0.18,
+          "recall": 0.786,
+          "f1": 0.293
+        },
+        "B2_vendor_rule": {
+          "precision": 0.159,
+          "recall": 0.821,
+          "f1": 0.266
+        },
+        "B3_base_rate": {
+          "brier": 0.104,
+          "note": "constant probability = the other vendors' hike rate"
+        }
+      },
+      "bootstrap_95ci": {
+        "f1": [
+          0.0,
+          0.296
+        ],
+        "brier_skill_score": [
+          -3.075,
+          -0.022
+        ]
+      },
+      "calibration": [
+        {
+          "bin": "0% to 10%",
+          "lo": 0.0,
+          "hi": 0.1,
+          "n": 174,
+          "mean_predicted": 0.057,
+          "observed_rate": 0.063
+        },
+        {
+          "bin": "10% to 20%",
+          "lo": 0.1,
+          "hi": 0.2,
+          "n": 108,
+          "mean_predicted": 0.129,
+          "observed_rate": 0.25
+        },
+        {
+          "bin": "20% to 30%",
+          "lo": 0.2,
+          "hi": 0.3,
+          "n": 64,
+          "mean_predicted": 0.238,
+          "observed_rate": 0.094
+        },
+        {
+          "bin": "30% to 50%",
+          "lo": 0.3,
+          "hi": 0.5,
+          "n": 27,
+          "mean_predicted": 0.384,
+          "observed_rate": 0.0
+        },
+        {
+          "bin": "50% to 100%",
+          "lo": 0.5,
+          "hi": 1.0,
+          "n": 118,
+          "mean_predicted": 0.869,
+          "observed_rate": 0.102
+        }
+      ],
+      "n_vendors": 7,
+      "thresholds": {
+        "Amazon Prime": 0.15,
+        "Apple Music": 0.7,
+        "JioHotstar": 0.1,
+        "Netflix India": 0.2,
+        "SonyLIV": 0.7,
+        "Spotify": 0.7,
+        "YouTube Premium": 0.7
+      },
+      "fit_per_vendor": {
+        "Amazon Prime": {
+          "C": null,
+          "trained_on_services": 9
+        },
+        "Apple Music": {
+          "C": null,
+          "trained_on_services": 10
+        },
+        "JioHotstar": {
+          "C": null,
+          "trained_on_services": 9
+        },
+        "Netflix India": {
+          "C": null,
+          "trained_on_services": 9
+        },
+        "SonyLIV": {
+          "C": null,
+          "trained_on_services": 10
+        },
+        "Spotify": {
+          "C": null,
+          "trained_on_services": 10
+        },
+        "YouTube Premium": {
+          "C": null,
+          "trained_on_services": 10
+        }
+      }
+    },
+    "survival_model_P2": {
+      "n_snapshots": 491,
+      "base_rate": 0.114,
+      "precision": 0.337,
+      "recall": 0.5,
+      "f1": 0.403,
+      "pr_auc": 0.416,
+      "brier": 0.126,
+      "brier_skill_score": -0.21,
+      "alerts": {
+        "n": 9,
+        "false_share": 0.667,
+        "false_per_vendor_year": 0.147,
+        "lead_median_days": 167,
+        "lead_share_60d": 0.667
+      },
+      "timing": {
+        "n": 5,
+        "median_abs_error_months": 7.3,
+        "interval_coverage": 0.8
+      },
+      "baselines": {
+        "B0_reactive": {
+          "note": "alerts only after the new price is charged: lead time 0 by definition"
+        },
+        "B1_category_rule": {
+          "precision": 0.18,
+          "recall": 0.786,
+          "f1": 0.293
+        },
+        "B2_vendor_rule": {
+          "precision": 0.159,
+          "recall": 0.821,
+          "f1": 0.266
+        },
+        "B3_base_rate": {
+          "brier": 0.104,
+          "note": "constant probability = the other vendors' hike rate"
+        }
+      },
+      "bootstrap_95ci": {
+        "f1": [
+          0.133,
+          0.571
+        ],
+        "brier_skill_score": [
+          -0.888,
+          0.136
+        ]
+      },
+      "vendors": [
+        {
+          "vendor": "Amazon Prime",
+          "threshold": 0.45,
+          "snapshots": 107,
+          "hikes_in_window": 2
+        },
+        {
+          "vendor": "Apple Music",
+          "threshold": 0.45,
+          "snapshots": 7,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "JioHotstar",
+          "threshold": 0.45,
+          "snapshots": 62,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "Netflix India",
+          "threshold": 0.4,
+          "snapshots": 113,
+          "hikes_in_window": 0
+        },
+        {
+          "vendor": "SonyLIV",
+          "threshold": 0.45,
+          "snapshots": 60,
+          "hikes_in_window": 0
+        },
+        {
+          "vendor": "Spotify",
+          "threshold": 0.4,
+          "snapshots": 71,
+          "hikes_in_window": 1
+        },
+        {
+          "vendor": "YouTube Premium",
+          "threshold": 0.45,
+          "snapshots": 71,
+          "hikes_in_window": 1
+        }
+      ],
+      "n_vendors": 7
+    }
+  }
+}

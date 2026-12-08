@@ -1,0 +1,11 @@
+From: Apple <no_reply@email.apple.com>
+To: demo.user@example.com
+Subject: Your Apple Music subscription price is changing
+Date: Sat, 18 Jul 2026 09:30:00 +0530
+Message-ID: <msg-0011@demo>
+
+[SYNTHETIC SAMPLE EMAIL - wording invented for the demo]
+The price of your Apple Music Individual plan changes from ₹119 to ₹139 per month,
+effective 18 July 2026.
+Plan: Individual (Monthly)
+SENTINEL-DO-NOT-STORE: this line must never reach the database.

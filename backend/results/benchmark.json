@@ -1,0 +1,19 @@
+{
+ "parser_emails_per_second": 6091,
+ "dashboard_7_subscriptions": {
+  "median_ms": 47.21,
+  "p95_ms": 57.05,
+  "runs": 30
+ },
+ "explain_one_subscription": {
+  "median_ms": 67.46,
+  "p95_ms": 92.05,
+  "runs": 30
+ },
+ "forecast_all_subscriptions": {
+  "median_ms": 42.6,
+  "p95_ms": 56.48,
+  "runs": 10
+ },
+ "subscriptions_in_demo": 7
+}

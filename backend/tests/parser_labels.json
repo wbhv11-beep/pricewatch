@@ -1,0 +1,110 @@
+{
+ "01_amazon_prime_notice.txt": {
+  "vendor": "Amazon Prime",
+  "email_type": "price_change_notice",
+  "plan_name": "Prime",
+  "billing": "annual",
+  "old_price": 999,
+  "new_price": 1499,
+  "effective_date": "2021-12-14"
+ },
+ "02_youtube_premium_notice.txt": {
+  "vendor": "YouTube Premium",
+  "email_type": "price_change_notice",
+  "plan_name": "Individual",
+  "billing": "monthly",
+  "old_price": 129,
+  "new_price": 149,
+  "effective_date": "2024-10-15"
+ },
+ "03_spotify_notice.txt": {
+  "vendor": "Spotify",
+  "email_type": "price_change_notice",
+  "plan_name": "Individual",
+  "billing": "monthly",
+  "old_price": 119,
+  "new_price": 139,
+  "effective_date": "2025-08-15"
+ },
+ "04_jiohotstar_notice.txt": {
+  "vendor": "JioHotstar",
+  "email_type": "price_change_notice",
+  "plan_name": "Premium",
+  "billing": "annual",
+  "old_price": 1499,
+  "new_price": 2199,
+  "effective_date": "2026-01-28"
+ },
+ "05_spotify_receipt.txt": {
+  "vendor": "Spotify",
+  "email_type": "receipt",
+  "plan_name": "Individual",
+  "billing": "monthly",
+  "old_price": null,
+  "new_price": 139,
+  "effective_date": null
+ },
+ "06_netflix_promo.txt": {
+  "vendor": "Netflix India",
+  "email_type": "skipped",
+  "plan_name": null,
+  "billing": null,
+  "old_price": null,
+  "new_price": null,
+  "effective_date": null
+ },
+ "07_shop_offer.txt": {
+  "vendor": null,
+  "email_type": "skipped",
+  "plan_name": null,
+  "billing": null,
+  "old_price": null,
+  "new_price": null,
+  "effective_date": null
+ },
+ "08_demoflix_receipt.txt": {
+  "vendor": "DemoFlix (fictional)",
+  "email_type": "receipt",
+  "plan_name": "Basic",
+  "billing": "monthly",
+  "old_price": null,
+  "new_price": 199,
+  "effective_date": null
+ },
+ "09_demoflix_future_notice.txt": {
+  "vendor": "DemoFlix (fictional)",
+  "email_type": "price_change_notice",
+  "plan_name": "Basic",
+  "billing": "monthly",
+  "old_price": 199,
+  "new_price": 249,
+  "effective_date": "2027-03-01"
+ },
+ "10_spotify_notice_duplicate.txt": {
+  "vendor": "Spotify",
+  "email_type": "price_change_notice",
+  "plan_name": "Individual",
+  "billing": "monthly",
+  "old_price": 119,
+  "new_price": 139,
+  "effective_date": "2025-08-15"
+ },
+ "11_apple_music_notice.txt": {
+  "vendor": "Apple Music",
+  "email_type": "price_change_notice",
+  "plan_name": "Individual",
+  "billing": "monthly",
+  "old_price": 119,
+  "new_price": 139,
+  "effective_date": "2026-07-18"
+ },
+ "12_netflix_receipt_html.txt": {
+  "vendor": "Netflix India",
+  "email_type": "receipt",
+  "plan_name": "Standard",
+  "billing": "monthly",
+  "old_price": null,
+  "new_price": 499,
+  "effective_date": null
+ }
+}

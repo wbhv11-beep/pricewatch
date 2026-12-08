@@ -1,0 +1,10 @@
+From: Spotify <no-reply@spotify.com>
+To: demo.user@example.com
+Subject: Your Spotify receipt
+Date: Sat, 05 Sep 2026 07:45:00 +0530
+Message-ID: <msg-0005@demo>
+
+[SYNTHETIC SAMPLE EMAIL - wording invented for the demo]
+Thanks for your payment. Amount charged: ₹139.00 for Premium Individual (monthly).
+Plan: Individual (Monthly)
+SENTINEL-DO-NOT-STORE: this line must never reach the database.

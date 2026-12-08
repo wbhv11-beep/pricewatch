@@ -1,0 +1,11 @@
+From: YouTube <no-reply@youtube.com>
+To: demo.user@example.com
+Subject: Your YouTube Premium price is changing
+Date: Mon, 02 Sep 2024 09:00:00 +0530
+Message-ID: <msg-0002@demo>
+
+[SYNTHETIC SAMPLE EMAIL - wording invented for the demo]
+Hi, the price of your plan is changing from ₹129 per month to ₹149 per month,
+starting 15 October 2024. Please agree to the new price before your next billing date.
+Plan: Individual (Monthly)
+SENTINEL-DO-NOT-STORE: this line must never reach the database.

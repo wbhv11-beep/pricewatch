@@ -1,0 +1,10 @@
+From: DemoFlix <billing@demoflix.example>
+To: demo.user@example.com
+Subject: Your DemoFlix receipt
+Date: Mon, 15 Jan 2024 10:00:00 +0530
+Message-ID: <msg-0008@demo>
+
+[SYNTHETIC SAMPLE EMAIL - FICTIONAL vendor]
+Thanks for subscribing. Amount charged: ₹199 per month.
+Plan: Basic (Monthly)
+SENTINEL-DO-NOT-STORE: this line must never reach the database.

@@ -1,0 +1,14 @@
+From: Netflix <info@members.netflix.com>
+To: demo.user@example.com
+Subject: Your Netflix receipt
+Date: Fri, 02 Oct 2026 08:00:00 +0530
+Message-ID: <msg-0012@demo>
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+
+<html><body><style>p{color:#333}</style>
+<p>[SYNTHETIC SAMPLE EMAIL - HTML only, to test tag stripping]</p>
+<p>Amount charged: <b>₹ 499.00</b></p>
+<p>Plan: Standard (Monthly)</p>
+<p>SENTINEL-DO-NOT-STORE: this line must never reach the database.</p>
+</body></html>

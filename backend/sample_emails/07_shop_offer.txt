@@ -1,0 +1,9 @@
+From: ShopMart Offers <offers@shopmart.in>
+To: demo.user@example.com
+Subject: Big sale - flat Rs. 500 off, price drop on phones
+Date: Sun, 11 Oct 2026 11:00:00 +0530
+Message-ID: <msg-0007@demo>
+
+[SYNTHETIC SAMPLE EMAIL - sender not on the allow-list, should be skipped]
+Phones from ₹9,999. Plan your purchase today.
+SENTINEL-DO-NOT-STORE: this line must never reach the database.

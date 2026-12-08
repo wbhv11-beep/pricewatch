@@ -1,0 +1,10 @@
+From: DemoFlix <billing@demoflix.example>
+To: demo.user@example.com
+Subject: Your DemoFlix plan price will change
+Date: Sat, 10 Oct 2026 10:00:00 +0530
+Message-ID: <msg-0009@demo>
+
+[SYNTHETIC SAMPLE EMAIL - FICTIONAL vendor, invented announcement]
+From 1 March 2027 your plan price changes from ₹199 to ₹249 per month.
+Plan: Basic (Monthly)
+SENTINEL-DO-NOT-STORE: this line must never reach the database.
